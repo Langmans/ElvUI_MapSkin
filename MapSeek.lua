@@ -29,19 +29,32 @@ local function panel(frame)
     Watch.Add(frame, Skin.Part)
 end
 
----A strip drawn as a dark texture with a gold line under it: ElvUI's backdrop instead.
+---Hides a strip's own art: a dark texture with a gold line under it.
 ---@param frame Frame
-local function strip(frame)
+local function hideStrip(frame)
     Skin.HideTextures(frame, "BACKGROUND")
     Skin.HideTextures(frame, "BORDER")
-    Skin.Backdrop(frame)
+end
+
+---The strip round the search box lies over the map's breadcrumbs, which with ElvUI's borders are
+---30 high against its 26 and start 2 to its left. Its backdrop is a frame of its own that reaches
+---over them, level with the strip and so under the box and the star.
+---@param strip Frame
+local function searchStrip(strip)
+    hideStrip(strip)
+    local cover = CreateFrame("Frame", nil, strip)
+    cover:SetFrameLevel(strip:GetFrameLevel())
+    cover:SetPoint("TOPLEFT", strip, "TOPLEFT", -2, 2)
+    cover:SetPoint("BOTTOMRIGHT", strip, "BOTTOMRIGHT", 0, -2)
+    Skin.Backdrop(cover)
 end
 
 ---On the bar: the status line (known by the fill it has while data is read) and the buttons.
 ---@param child Frame
 local function barChild(child)
     if child.fill then
-        strip(child)
+        hideStrip(child)
+        Skin.Backdrop(child)
     else
         Skin.Part(child)
     end
@@ -63,7 +76,7 @@ function MapSeek.Start()
         Watch.Add(bar, barChild)
     end)
     Watch.Await("MapSeekBox", function(box)
-        strip(box:GetParent() --[[@as Frame]])
+        searchStrip(box:GetParent() --[[@as Frame]])
         S:HandleEditBox(box)
     end)
     Watch.Await("MapSeekLayer", function(layer)

@@ -120,13 +120,29 @@ describe("MapSeek", function()
         local parts = client:BuildMapSeek()
         client:Tick()
         for _, frame in ipairs({ parts.strip, parts.status }) do
-            assert.are.equal("Transparent", frame.template)
             assert.are.equal(0, frame.bg.alpha)
             assert.are.equal(0, frame.rim.alpha)
             assert.is_nil(frame.shadow)
         end
+        assert.are.equal("Transparent", parts.status.template)
         assert.are.equal(1, parts.status.fill.alpha)
         assert.are.equal("HandleEditBox", parts.box.handled)
+    end)
+
+    it("covers the breadcrumbs behind the search strip, under the box and the star", function()
+        local client = NewClient()
+        local parts = client:BuildMapSeek()
+        client:Tick()
+        local strip = parts.strip
+        local cover = strip.children[#strip.children]
+        assert.are.equal("Transparent", cover.template)
+        assert.are.same({
+            { "TOPLEFT", strip, "TOPLEFT", -2, 2 },
+            { "BOTTOMRIGHT", strip, "BOTTOMRIGHT", 0, -2 },
+        }, cover.points)
+        assert.are.equal(strip:GetFrameLevel(), cover:GetFrameLevel())
+        assert.is_true(cover:GetFrameLevel() < parts.box:GetFrameLevel())
+        assert.is_true(cover:GetFrameLevel() < parts.star:GetFrameLevel())
     end)
 
     it("gets ElvUI's buttons on its bar, the border in ElvUI's colour while a search is on", function()

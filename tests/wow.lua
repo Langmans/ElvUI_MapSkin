@@ -120,7 +120,8 @@ function NewClient(opts)
     ---@return table
     local function Frame(kind, parent, frameName)
         local f = { kind = kind or "Frame", children = {}, regions = {}, scripts = {}, shown = true, alpha = 1 }
-        f.parent = parent
+        f.parent, f.points = parent, {}
+        f.level = parent and parent.level + 1 or 0
         if parent then parent.children[#parent.children + 1] = f end
         if frameName then _G[frameName] = f end
         function f:IsObjectType(objectType)
@@ -131,6 +132,15 @@ function NewClient(opts)
         end
         function f:GetParent()
             return self.parent
+        end
+        function f:SetPoint(...)
+            self.points[#self.points + 1] = { ... }
+        end
+        function f:GetFrameLevel()
+            return self.level
+        end
+        function f:SetFrameLevel(level)
+            self.level = level
         end
         function f:GetChildren()
             return unpack(self.children)
