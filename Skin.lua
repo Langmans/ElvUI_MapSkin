@@ -127,15 +127,10 @@ function Skin.Panel(frame)
     keep(frame, paintPanel)
 end
 
----@param frame Frame
-local function paintFadedPanel(frame)
-    frame:SetTemplate("Transparent")
-    ns.Shadow.Update(frame)
-end
-
 ---Skin.Panel for a window whose addon has a setting of its own for how see-through it is, and
 ---colours it again and again: the colour is ElvUI's, the alpha the addon's. ElvUI leaves the colour
----to a frame's callbackBackdropColor.
+---to a frame's callbackBackdropColor. SetTemplate sets a new backdrop, which the game colours white
+---first; like the skin's own colour, that is not the addon's.
 ---@param frame Frame
 function Skin.FadedPanel(frame)
     local _, _, _, alpha = frame:GetBackdropColor()
@@ -145,6 +140,12 @@ function Skin.FadedPanel(frame)
         painting = true
         frame:SetBackdropColor(c.r, c.g, c.b, alpha)
         painting = false
+    end
+    local function repaint()
+        painting = true
+        frame:SetTemplate("Transparent")
+        painting = false
+        ns.Shadow.Update(frame)
     end
     frame.callbackBackdropColor = paint
     ---@param _ Frame
@@ -158,7 +159,7 @@ function Skin.FadedPanel(frame)
         paint()
     end
     hooksecurefunc(frame, "SetBackdropColor", recolored)
-    keep(frame, paintFadedPanel)
+    keep(frame, repaint)
 end
 
 ---@param bar StatusBar

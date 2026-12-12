@@ -199,8 +199,11 @@ function NewClient(opts)
         function f:Fire(script)
             self.scripts[script](self)
         end
+        -- Backdrop.lua's ApplyBackdrop: a new backdrop starts out white, through the frame's methods.
         function f:SetBackdrop(info)
             self.backdropInfo = info
+            self:SetBackdropColor(1, 1, 1, 1)
+            self:SetBackdropBorderColor(1, 1, 1, 1)
         end
         function f:SetBackdropColor(r, g, b, a)
             self.backdropColor = { r, g, b, a or 1 }
