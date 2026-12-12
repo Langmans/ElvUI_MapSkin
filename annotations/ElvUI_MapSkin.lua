@@ -67,6 +67,8 @@ ElvUI = nil
 ---@field SetTemplate fun(self: Frame, template: string?)
 ---@field CreateShadow fun(self: Frame, size: number?)
 ---@field shadow? Frame the shadow CreateShadow made
+---@field iborder? Frame SetTemplate's inner border, without ElvUI's thin borders
+---@field oborder? Frame SetTemplate's outer border, without ElvUI's thin borders
 ---@field customBackdropAlpha? number the alpha SetTemplate gives the backdrop over the template's
 ---@field callbackBackdropColor? fun(self: Frame) colours the backdrop in SetTemplate's place
 ---@field GetBackdropColor fun(self: Frame): number?, number?, number?, number?
@@ -105,6 +107,11 @@ ElvUI = nil
 ---@field arrow? Frame OpenMap's rail: the arrow that folds the favourites
 ---@field favs? Frame[] OpenMap's rail: the favourites' tabs
 ---@field list? Frame[] OpenMap's dungeon tabs
+---@field _craftSheen? Texture OpenMap Flightmap's buttons: the gleam along the top
+---@field IconSep? Texture OpenMap Flightmap's header buttons: the line after the icon
+---@field CheckBox? Frame OpenMap Flightmap's switches
+---@field _checked? boolean OpenMap Flightmap's switches: on
+---@field editBox? Frame OpenMap Flightmap's AtlasLoot dialog: the link
 ---@field back Frame OpenMap's dungeon map: the button back to the world
 ---@field side Frame OpenMap's dungeon map: the side panel
 ---@field player? FontString OpenMap's coordinates: yours
@@ -154,6 +161,7 @@ WindTools = nil
 ---@field openmap boolean skin OpenMap
 ---@field mapseek boolean skin MapSeek
 ---@field dockwatch boolean skin DockWatch
+---@field flightmap boolean skin OpenMap Flightmap
 ---@field shadow boolean Eltruism's or WindTools' shadow round the windows and lists
 ---@field opaque boolean the backdrops without ElvUI's see-through alpha
 
@@ -190,6 +198,7 @@ WindTools = nil
 ---@field Backdrop fun(frame: Frame)
 ---@field Panel fun(frame: Frame)
 ---@field FadedPanel fun(frame: Frame)
+---@field BarTexture fun(bar: StatusBar)
 ---@field StatusBar fun(bar: StatusBar)
 ---@field Glow fun(button: Frame, glow: Texture)
 ---@field Part fun(frame: Frame)
@@ -208,3 +217,4 @@ WindTools = nil
 ---@field MapSeek {Start: fun()}
 ---@field OpenMap {Start: fun()}
 ---@field DockWatch {Start: fun()}
+---@field FlightMap {Start: fun()}

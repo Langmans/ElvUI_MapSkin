@@ -1,8 +1,8 @@
 -- A simulated client for the plugin. ElvUI: E with its media and profile, SetTemplate and
 -- CreateShadow as Toolkit.lua has them, the Skins module's handlers (each marks the frame with its
 -- name), LibElvUIPlugin, AceLocale and LibAceConfigHelper. Eltruism and WindTools: their shadow
--- settings and makers. MapSeek 1.6.3, OpenMap v0.8.18 and DockWatch 1.8.6: the frames the skin looks
--- for, built as their own code builds them, empty of what they show.
+-- settings and makers. MapSeek 1.6.3, OpenMap v0.8.18, DockWatch 1.8.6 and OpenMap Flightmap 1.0.12:
+-- the frames the skin looks for, built as their own code builds them, empty of what they show.
 -- NewClient() resets the globals, loads the .toc's files, then logs in.
 
 ---@class TestClientOptions
@@ -10,6 +10,7 @@
 ---@field mapseek boolean? MapSeek is loaded, default on
 ---@field openmap boolean? OpenMap is loaded, default on
 ---@field dockwatch boolean? DockWatch is loaded, default on
+---@field flightmap boolean? OpenMap Flightmap is loaded, default on
 ---@field db table? the plugin's settings in the profile, over its defaults
 ---@field eltruism boolean? Eltruism (ElvUI_EltreumUI) is loaded, with its shadows on (true) or off
 ---@field windtools boolean? ElvUI_WindTools is loaded, with its skins on (true) or off
@@ -46,6 +47,9 @@ local GLOBALS = {
     "DockWatchFrame",
     "DockWatchFlightCastBar",
     "DockWatchBugReportFrame",
+    "STBU_OpenMapFlightContainer",
+    "STBU_OpenMapFlightTimer",
+    "STBU_OpenMapFlightALJDialog",
     "WorldMapFrame",
 }
 
@@ -184,6 +188,17 @@ function NewClient(opts)
         function f:SetScript(script, fn)
             self.scripts[script] = fn
         end
+        function f:HookScript(script, fn)
+            local original = self.scripts[script]
+            self.scripts[script] = function(...)
+                if original then original(...) end
+                fn(...)
+            end
+        end
+        ---Runs a script as the client does, the hooks after it included.
+        function f:Fire(script)
+            self.scripts[script](self)
+        end
         function f:SetBackdrop(info)
             self.backdropInfo = info
         end
@@ -201,6 +216,7 @@ function NewClient(opts)
         end
         function f:CreateShadow(size)
             self.shadow = Frame("Frame", self)
+            self.shadow:SetBackdrop({ edgeSize = size })
             self.shadow.length = size
         end
         return f
@@ -529,6 +545,78 @@ function NewClient(opts)
         return bar
     end
 
+    ---A bar of OpenMap Flightmap's window: a plain frame with a background and a line.
+    ---@param window table
+    ---@return table
+    local function FlightBar(window)
+        local f = CreateFrame("Frame", nil, window)
+        f.bg, f.divider = f:CreateTexture(nil, "BACKGROUND"), f:CreateTexture(nil, "ARTWORK")
+        return f
+    end
+
+    ---TaxiMap.lua's StyleMasterButton: gold, brighter while on or under the pointer.
+    ---@param b table
+    ---@param bright boolean?
+    local function StyleMasterButton(b, bright)
+        b:SetBackdropColor(0.12, 0.09, 0.065, 0.95)
+        b:SetBackdropBorderColor(bright and 0.98 or 0.54, 0.41, 0.21, 0.9)
+    end
+
+    ---@param parent table
+    ---@return table
+    local function MasterButton(parent)
+        local b = CreateFrame("Button", nil, parent)
+        b:SetBackdrop({ edgeSize = 10 })
+        b._craftSheen = b:CreateTexture(nil, "BACKGROUND")
+        b:SetScript("OnEnter", function(self)
+            StyleMasterButton(self, true)
+        end)
+        b:SetScript("OnLeave", function(self)
+            StyleMasterButton(self, self._checked)
+        end)
+        StyleMasterButton(b)
+        return b
+    end
+
+    ---OpenMap Flightmap's window at the flight master (TaxiMap.lua's BuildUI), over the game's own.
+    ---@return table parts
+    function client:BuildFlightMap()
+        local taxi = CreateFrame("Frame", nil, UIParent)
+        local window = self:MapSeekPanel("STBU_OpenMapFlightContainer", taxi)
+        local parts = { window = window, header = FlightBar(window), toolbar = FlightBar(window) }
+        parts.portrait = CreateFrame("Button", nil, window)
+        parts.portrait.art = parts.portrait:CreateTexture()
+        parts.world = MasterButton(parts.header)
+        parts.world.IconSep = parts.world:CreateTexture()
+        parts.search = CreateFrame("EditBox", nil, parts.toolbar, "SearchBoxTemplate")
+        local quests = MasterButton(parts.toolbar)
+        quests.CheckBox = CreateFrame("Frame", nil, quests)
+        quests.CheckBox:SetBackdrop({ edgeSize = 1 })
+        function quests:SetChecked(on)
+            self._checked = on
+            self.CheckBox:SetBackdropBorderColor(on and 0.95 or 0.45, 0.36, 0.2, 0.8)
+            StyleMasterButton(self, on)
+        end
+        quests:SetChecked(true)
+        parts.quests = quests
+        parts.map = CreateFrame("Frame", nil, window)
+        parts.map:SetBackdrop({ edgeSize = 10 })
+        return parts
+    end
+
+    ---Its timer during a flight (FlightTimer.lua's EnsureUI).
+    ---@return table parts
+    function client:BuildFlightTimer()
+        local timer = self:MapSeekPanel("STBU_OpenMapFlightTimer", UIParent)
+        local icon, holder = CreateFrame("Frame", nil, timer), FlightBar(timer)
+        icon:SetBackdrop({ edgeSize = 1 })
+        local bar = CreateFrame("StatusBar", nil, holder)
+        function bar:SetStatusBarTexture(texture)
+            self.barTexture = texture
+        end
+        return { timer = timer, icon = icon, holder = holder, bar = bar }
+    end
+
     -- The plugin's files, then login: ElvUI reads the profile, defaults included.
     for _, file in ipairs(TOC_FILES) do
         assert(loadfile(file))(name, client.ns)
@@ -566,6 +654,7 @@ function NewClient(opts)
     C_AddOns = {
         IsAddOnLoaded = function(addon)
             local loaded = { MapSeek = opts.mapseek, OpenMap = opts.openmap, DockWatch = opts.dockwatch }
+            loaded.STBU_OpenMapFlightmap = opts.flightmap
             return loaded[addon] ~= false
         end,
     }

@@ -1,4 +1,4 @@
--- The plugin on the test client (tests/wow.lua): the three addons' frames found and painted in
+-- The plugin on the test client (tests/wow.lua): the addons' frames found and painted in
 -- ElvUI's look however late they are made, the lit states, the shadows, and the options page.
 
 ---@param c ElvUIColor
@@ -18,7 +18,7 @@ describe("the plugin", function()
     end)
 
     it("does nothing without the addons it skins", function()
-        local client = NewClient({ openmap = false, mapseek = false, dockwatch = false })
+        local client = NewClient({ openmap = false, mapseek = false, dockwatch = false, flightmap = false })
         client:Tick()
         client.E:UpdateMedia()
         assert.is_nil(client.map.template)
@@ -398,6 +398,124 @@ describe("DockWatch", function()
     end)
 end)
 
+describe("OpenMap Flightmap", function()
+    ---@param client table
+    ---@param button table
+    local function assertPlain(client, button)
+        assert.are.same(rgba(client.E.media.backdropcolor), button.backdropColor)
+        assert.are.same(rgba(client.E.media.bordercolor), button.borderColor)
+    end
+
+    ---@param client table
+    ---@param button table
+    local function assertLit(client, button)
+        assert.are.same(rgba(client.E.media.backdropcolor), button.backdropColor)
+        assert.are.same(rgba(client.E.media.rgbvaluecolor), button.borderColor)
+    end
+
+    it("gets ElvUI's backdrops on its window and map, its bars' own art gone", function()
+        local client = NewClient({ eltruism = true })
+        local parts = client:BuildFlightMap()
+        client:Tick()
+        assert.are.equal("Transparent", parts.window.template)
+        assert.is_true(parts.window.shadow.colored)
+        assert.are.equal("Transparent", parts.map.template)
+        for _, bar in ipairs({ parts.header, parts.toolbar }) do
+            assert.is_nil(bar.template)
+            assert.are.equal(0, bar.bg.alpha)
+            assert.are.equal(0, bar.divider.alpha)
+        end
+        assert.are.equal("HandleEditBox", parts.search.handled)
+        assert.is_nil(parts.portrait.template)
+        assert.are.equal(1, parts.portrait.art.alpha)
+    end)
+
+    it("leaves what ElvUI adds to its frames alone", function()
+        local client = NewClient({ eltruism = true })
+        local window = client:BuildFlightMap().window
+        window.iborder, window.oborder = CreateFrame("Frame", nil, window), CreateFrame("Frame", nil, window)
+        window.iborder:SetBackdrop({ edgeSize = 1 })
+        window.oborder:SetBackdrop({ edgeSize = 1 })
+        local timer = client:BuildFlightTimer().timer
+        client:Tick()
+        assert.is_nil(window.shadow.template)
+        assert.is_nil(window.iborder.template)
+        assert.is_nil(window.oborder.template)
+        assert.is_nil(timer.shadow.template)
+    end)
+
+    it("gets no second shadow when the game's flight map under it has one", function()
+        local client = NewClient({ eltruism = true })
+        local window = client:BuildFlightMap().window
+        window:GetParent():CreateShadow(4)
+        client:Tick()
+        assert.are.equal("Transparent", window.template)
+        assert.is_nil(window.shadow)
+    end)
+
+    it("gets ElvUI's buttons, lit under the pointer, whatever it colours them itself", function()
+        local client = NewClient()
+        local world = client:BuildFlightMap().world
+        client:Tick()
+        assert.is_false(world._craftSheen.shown)
+        assert.is_false(world.IconSep.shown)
+        assertPlain(client, world)
+        world:Fire("OnEnter")
+        assertLit(client, world)
+        world:Fire("OnLeave")
+        assertPlain(client, world)
+    end)
+
+    it("keeps a switch that is on lit, its check box too", function()
+        local client = NewClient()
+        local quests = client:BuildFlightMap().quests
+        client:Tick()
+        assertLit(client, quests)
+        assertLit(client, quests.CheckBox)
+        quests:Fire("OnEnter")
+        quests:Fire("OnLeave")
+        assertLit(client, quests)
+        quests:SetChecked(false)
+        assertPlain(client, quests)
+        assertPlain(client, quests.CheckBox)
+        client.E.media.bordercolor = { r = 0.5, g = 0.5, b = 0.5 }
+        client.E:UpdateMedia()
+        assertPlain(client, quests)
+    end)
+
+    it("gets ElvUI's look on the flight timer, with the shadow round the whole", function()
+        local client = NewClient({ eltruism = true })
+        local parts = client:BuildFlightTimer()
+        client:Tick()
+        assert.are.equal("Transparent", parts.timer.template)
+        assert.is_true(parts.timer.shadow.colored)
+        assert.are.equal("Transparent", parts.icon.template)
+        assert.are.equal("Transparent", parts.holder.template)
+        assert.are.equal(0, parts.holder.bg.alpha)
+        assert.are.equal(client.E.media.normTex, parts.bar.barTexture)
+        assert.is_nil(parts.bar.shadow)
+    end)
+
+    it("gets ElvUI's look on its AtlasLoot dialog", function()
+        local client = NewClient()
+        local dialog = client:MapSeekPanel("STBU_OpenMapFlightALJDialog", UIParent)
+        dialog.editBox = CreateFrame("EditBox", nil, dialog)
+        local close = CreateFrame("Button", nil, dialog, "UIPanelButtonTemplate")
+        client:Tick()
+        assert.are.equal("Transparent", dialog.template)
+        assert.are.equal("Transparent", dialog.editBox.template)
+        assert.are.equal("HandleButton", close.handled)
+    end)
+
+    it("keeps its own look with its switch off", function()
+        local client = NewClient({ db = { flightmap = false } })
+        local parts = client:BuildFlightMap()
+        client:Tick()
+        assert.is_nil(parts.window.template)
+        assert.is_nil(parts.world.template)
+    end)
+end)
+
 describe("a change of settings or media", function()
     it("paints the backdrops again, opaque or see-through", function()
         local client = NewClient()
@@ -476,7 +594,8 @@ describe("the options page", function()
     end)
 
     it("greys out the switch of an addon that is not there", function()
-        local args = NewClient({ mapseek = false, dockwatch = false }):LoadOptions().args
+        local args = NewClient({ mapseek = false, dockwatch = false, flightmap = false }):LoadOptions().args
+        assert.is_true(args.flightmap.disabled())
         assert.is_true(args.mapseek.disabled())
         assert.is_true(args.dockwatch.disabled())
         assert.is_false(args.openmap.disabled())

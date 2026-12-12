@@ -25,14 +25,22 @@ function Watch.Await(name, found)
     awaited[#awaited + 1] = { name = name, found = found }
 end
 
----Gives a watched frame's new children to its visitor, each child once.
+---Whether a child is one ElvUI gave the frame: its shadow or an extra border.
+---@param frame Frame
+---@param child Frame
+---@return boolean
+local function isElvUIs(frame, child)
+    return child == frame.shadow or child == frame.iborder or child == frame.oborder
+end
+
+---Gives a watched frame's new children to its visitor, each child once, ElvUI's own left out.
 ---@param entry ElvUIMapSkinWatched
 local function visit(entry)
-    entry.count = entry.frame:GetNumChildren()
-    local visitor = entry.visitor
+    local frame, visitor = entry.frame, entry.visitor
+    entry.count = frame:GetNumChildren()
     local known = seen[visitor]
-    for _, child in ipairs({ entry.frame:GetChildren() }) do
-        if not known[child] and not child:IsForbidden() then
+    for _, child in ipairs({ frame:GetChildren() }) do
+        if not known[child] and not child:IsForbidden() and not isElvUIs(frame, child) then
             known[child] = true
             visitor(child)
         end

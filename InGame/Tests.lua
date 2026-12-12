@@ -87,6 +87,20 @@ function Tests:AFadedPanelKeepsItsOwnAlpha()
     IsTrue(math.abs(select(4, panel:GetBackdropColor()) - 0.25) < 0.01)
 end
 
+-- A button like OpenMap Flightmap's: its own colours after ElvUI's are painted over at once.
+function Tests:AButtonThatColoursItselfKeepsElvUIsColours()
+    local button = CreateFrame("Button", nil, UIParent, "BackdropTemplate")
+    button:Hide()
+    button._craftSheen = button:CreateTexture()
+    AreEqual(kinds.master, Kind(button))
+    ns.Skin.Part(button)
+    button:SetBackdropColor(1, 0, 1, 1)
+    button:SetBackdropBorderColor(1, 0, 1, 1)
+    local r, g = button:GetBackdropColor()
+    IsTrue(math.abs(r - E.media.backdropcolor.r) < 0.01)
+    IsTrue(math.abs(g - E.media.backdropcolor.g) < 0.01)
+end
+
 function Tests:AnAlphaStaysAfterAnAtlas()
     local texture = make("Frame"):CreateTexture()
     texture:SetAlpha(0)

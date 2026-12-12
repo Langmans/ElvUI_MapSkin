@@ -16,6 +16,7 @@ Skin.kinds = {
     close = "close",
     dropdown = "dropdown",
     editBox = "editBox",
+    master = "master",
     panel = "panel",
     scrollBar = "scrollBar",
     slider = "slider",
@@ -78,6 +79,7 @@ end
 local function buttonKind(button)
     if button.edge and button.bg and button.icon then return kinds.square end -- MapSeek's MakeSquare
     if button.boxed then return kinds.tile end -- OpenMap's Tile
+    if button._craftSheen then return kinds.master end -- OpenMap Flightmap's ApplyMasterButtonBackdrop
     if button.SetSelected and button.Left then return kinds.tab end -- MinimalTabTemplate
     if button.NarrationGetName then return kinds.close end -- UIPanelCloseButton
     if button.Left and button.Middle and button.Right then return kinds.button end -- UIPanelButtonTemplate
@@ -160,9 +162,20 @@ function Skin.FadedPanel(frame)
 end
 
 ---@param bar StatusBar
-local function paintStatusBar(bar)
+local function paintBarTexture(bar)
     bar:SetStatusBarTexture(E.media.normTex)
+end
+
+---@param bar StatusBar
+local function paintStatusBar(bar)
+    paintBarTexture(bar)
     ns.Shadow.Update(bar)
+end
+
+---Gives a bar inside a panel ElvUI's bar texture.
+---@param bar StatusBar
+function Skin.BarTexture(bar)
+    keep(bar, paintBarTexture)
 end
 
 ---Gives a bar that is flat already ElvUI's bar texture, and the shadow.
@@ -213,8 +226,56 @@ function Skin.Glow(button, glow)
     light(button, isLit, glow, "SetShown", "Show", "Hide")
 end
 
+---Puts ElvUI's button backdrop on a frame whose addon colours it again at every change: after each
+---time the colours are ElvUI's, the border showing the state.
+---@param frame Frame
+---@param isLit fun(): boolean
+---@return fun() repaint
+local function recolor(frame, isLit)
+    frame:SetTemplate()
+    lit[frame] = isLit
+    local painting = false
+    local function repaint()
+        if painting then return end
+        painting = true
+        local c = E.media.backdropcolor
+        frame:SetBackdropColor(c.r, c.g, c.b, 1)
+        paintBorder(frame)
+        painting = false
+    end
+    hooksecurefunc(frame, "SetBackdropBorderColor", repaint)
+    repaint()
+    return repaint
+end
+
+---OpenMap Flightmap's button: lit while it is on or under the pointer, its check box while it is on.
+---@param button Frame
+local function paintMaster(button)
+    local sheen, separator = button._craftSheen, button.IconSep
+    if sheen then sheen:Hide() end
+    if separator then separator:Hide() end
+    local hovered = false
+    ---@return boolean
+    local function isOn()
+        return button._checked == true
+    end
+    local repaint = recolor(button, function()
+        return hovered or isOn()
+    end)
+    button:HookScript("OnEnter", function()
+        hovered = true
+        repaint()
+    end)
+    button:HookScript("OnLeave", function()
+        hovered = false
+        repaint()
+    end)
+    if button.CheckBox then recolor(button.CheckBox, isOn) end
+end
+
 -- How each kind is painted.
 local painters = {
+    [kinds.master] = paintMaster,
     [kinds.button] = function(frame)
         S:HandleButton(frame, true)
     end,
