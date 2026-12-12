@@ -1,0 +1,8 @@
+package-as: ElvUI_MapSkin
+
+ignore:
+  - annotations
+  - coverage
+  - tests
+  - elvui_mapskin-dev-1.rockspec
+  - stylua.toml
