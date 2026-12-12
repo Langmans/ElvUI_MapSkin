@@ -50,7 +50,8 @@ function ns.InsertOptions()
     page.args.desc = ACH:Description(L.DESC, 1)
     page.args.openmap = addonSwitch("openmap", 2)
     page.args.mapseek = addonSwitch("mapseek", 3)
-    page.args.opaque = ACH:Toggle(L.opaque_TITLE, L.opaque_DESC, 4, nil, nil, "full")
-    page.args.shadow = ACH:Toggle(L.shadow_TITLE, L.shadow_DESC, 5, nil, nil, "full", nil, nil, noShadow)
+    page.args.dockwatch = addonSwitch("dockwatch", 4)
+    page.args.opaque = ACH:Toggle(L.opaque_TITLE, L.opaque_DESC, 5, nil, nil, "full")
+    page.args.shadow = ACH:Toggle(L.shadow_TITLE, L.shadow_DESC, 6, nil, nil, "full", nil, nil, noShadow)
     E.Options.args[NAME] = page
 end

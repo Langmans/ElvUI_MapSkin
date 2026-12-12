@@ -125,6 +125,52 @@ function Skin.Panel(frame)
     keep(frame, paintPanel)
 end
 
+---@param frame Frame
+local function paintFadedPanel(frame)
+    frame:SetTemplate("Transparent")
+    ns.Shadow.Update(frame)
+end
+
+---Skin.Panel for a window whose addon has a setting of its own for how see-through it is, and
+---colours it again and again: the colour is ElvUI's, the alpha the addon's. ElvUI leaves the colour
+---to a frame's callbackBackdropColor.
+---@param frame Frame
+function Skin.FadedPanel(frame)
+    local _, _, _, alpha = frame:GetBackdropColor()
+    local painting = false
+    local function paint()
+        local c = E.media.backdropfadecolor
+        painting = true
+        frame:SetBackdropColor(c.r, c.g, c.b, alpha)
+        painting = false
+    end
+    frame.callbackBackdropColor = paint
+    ---@param _ Frame
+    ---@param _r number
+    ---@param _g number
+    ---@param _b number
+    ---@param a number?
+    local function recolored(_, _r, _g, _b, a)
+        if painting then return end
+        alpha = a or 1
+        paint()
+    end
+    hooksecurefunc(frame, "SetBackdropColor", recolored)
+    keep(frame, paintFadedPanel)
+end
+
+---@param bar StatusBar
+local function paintStatusBar(bar)
+    bar:SetStatusBarTexture(E.media.normTex)
+    ns.Shadow.Update(bar)
+end
+
+---Gives a bar that is flat already ElvUI's bar texture, and the shadow.
+---@param bar StatusBar
+function Skin.StatusBar(bar)
+    keep(bar, paintStatusBar)
+end
+
 ---A button's border: ElvUI's value colour while it is lit, else its border colour.
 ---@param button Frame
 local function paintBorder(button)

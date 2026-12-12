@@ -73,6 +73,20 @@ function Tests:OpenMapsWindowsAndListsAreKnown()
     AreEqual(kinds.dropdown, Kind(list))
 end
 
+-- ElvUI's SetTemplate leaves the colour to the panel, and the backdrop tells its alpha.
+function Tests:AFadedPanelKeepsItsOwnAlpha()
+    local panel = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+    panel:Hide()
+    panel:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
+    panel:SetBackdropColor(0, 0, 0, 0.5)
+    ns.Skin.FadedPanel(panel)
+    local r, _, _, a = panel:GetBackdropColor()
+    IsTrue(math.abs(r - E.media.backdropfadecolor.r) < 0.01)
+    IsTrue(math.abs(a - 0.5) < 0.01)
+    panel:SetBackdropColor(0, 0, 0, 0.25)
+    IsTrue(math.abs(select(4, panel:GetBackdropColor()) - 0.25) < 0.01)
+end
+
 function Tests:AnAlphaStaysAfterAnAtlas()
     local texture = make("Frame"):CreateTexture()
     texture:SetAlpha(0)

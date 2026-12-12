@@ -1,14 +1,15 @@
 -- A simulated client for the plugin. ElvUI: E with its media and profile, SetTemplate and
 -- CreateShadow as Toolkit.lua has them, the Skins module's handlers (each marks the frame with its
 -- name), LibElvUIPlugin, AceLocale and LibAceConfigHelper. Eltruism and WindTools: their shadow
--- settings and makers. MapSeek 1.6.3 and OpenMap v0.8.18: the frames the skin looks for, built as
--- their own code builds them, empty of what they show.
+-- settings and makers. MapSeek 1.6.3, OpenMap v0.8.18 and DockWatch 1.8.6: the frames the skin looks
+-- for, built as their own code builds them, empty of what they show.
 -- NewClient() resets the globals, loads the .toc's files, then logs in.
 
 ---@class TestClientOptions
 ---@field name string? the folder name the plugin is loaded under, default ElvUI_MapSkin
 ---@field mapseek boolean? MapSeek is loaded, default on
 ---@field openmap boolean? OpenMap is loaded, default on
+---@field dockwatch boolean? DockWatch is loaded, default on
 ---@field db table? the plugin's settings in the profile, over its defaults
 ---@field eltruism boolean? Eltruism (ElvUI_EltreumUI) is loaded, with its shadows on (true) or off
 ---@field windtools boolean? ElvUI_WindTools is loaded, with its skins on (true) or off
@@ -24,7 +25,7 @@ local function copy(t)
     return c
 end
 
--- The global frames of both addons, taken away again for every client.
+-- The global frames of the addons, taken away again for every client.
 local GLOBALS = {
     "MapSeekFrame",
     "MapSeekBox",
@@ -42,6 +43,9 @@ local GLOBALS = {
     "OpenMapPins",
     "OpenMapPinEditor",
     "OpenMapDungeonView",
+    "DockWatchFrame",
+    "DockWatchFlightCastBar",
+    "DockWatchBugReportFrame",
     "WorldMapFrame",
 }
 
@@ -107,6 +111,10 @@ function NewClient(opts)
             end
             function r:GetAtlas()
                 return self.atlas
+            end
+            -- ElvUI's toolkit: an icon without its border.
+            function r:SetTexCoords()
+                self.cropped = true
             end
         end
         return r
@@ -181,6 +189,9 @@ function NewClient(opts)
         end
         function f:SetBackdropColor(r, g, b, a)
             self.backdropColor = { r, g, b, a or 1 }
+        end
+        function f:GetBackdropColor()
+            if self.backdropColor then return unpack(self.backdropColor) end
         end
         function f:SetBackdropBorderColor(r, g, b, a)
             self.borderColor = { r, g, b, a or 1 }
@@ -283,18 +294,24 @@ function NewClient(opts)
         bordercolor = { r = 0, g = 0, b = 0 },
         rgbvaluecolor = { r = 0.2, g = 0.6, b = 1 },
         blankTex = "Interface\\ElvUI\\Blank",
+        normTex = "Interface\\ElvUI\\Norm",
     }
     client.E = E
 
     ---Toolkit.lua's SetTemplate: ElvUI's blank backdrop, its colours (the faded one for
-    ---"Transparent", the frame's customBackdropAlpha over the alpha), the border colour.
+    ---"Transparent", the frame's customBackdropAlpha over the alpha) unless the frame has a
+    ---callbackBackdropColor to do that, the border colour.
     function E:SetTemplate(frame, template)
         frame.template = template or "Default"
         frame.templated = (frame.templated or 0) + 1
         frame:SetBackdrop({ edgeFile = self.media.blankTex, bgFile = self.media.blankTex, edgeSize = 1 })
-        local c = template == "Transparent" and self.media.backdropfadecolor or self.media.backdropcolor
-        local a = frame.customBackdropAlpha or (template == "Transparent" and c.a) or 1
-        frame:SetBackdropColor(c.r, c.g, c.b, a)
+        if frame.callbackBackdropColor then
+            frame:callbackBackdropColor()
+        else
+            local c = template == "Transparent" and self.media.backdropfadecolor or self.media.backdropcolor
+            local a = frame.customBackdropAlpha or (template == "Transparent" and c.a) or 1
+            frame:SetBackdropColor(c.r, c.g, c.b, a)
+        end
         local b = self.media.bordercolor
         frame:SetBackdropBorderColor(b.r, b.g, b.b, 1)
     end
@@ -487,6 +504,31 @@ function NewClient(opts)
         return view
     end
 
+    ---DockWatch's window, and what it puts on the map (DockWatchMap.lua's init): a layer over the
+    ---view with a pin and the box of departures.
+    ---@return table parts
+    function client:BuildDockWatch()
+        local window = self:MapSeekPanel("DockWatchFrame", UIParent)
+        window:SetBackdropColor(0, 0, 0, 0.7)
+        local overlay = CreateFrame("Frame", nil, map.ScrollContainer)
+        local pin, box = CreateFrame("Frame", nil, overlay), CreateFrame("Frame", nil, overlay)
+        pin.isDockWatch, box.isDockWatch = true, true
+        box:SetBackdrop({ edgeSize = 12 })
+        box:SetBackdropColor(0, 0, 0, 0.75)
+        return { window = window, overlay = overlay, pin = pin, box = box }
+    end
+
+    ---DockWatch's bar during a flight, made when the first one starts.
+    ---@return table bar
+    function client:BuildFlightBar()
+        local bar = CreateFrame("StatusBar", "DockWatchFlightCastBar", UIParent)
+        function bar:SetStatusBarTexture(texture)
+            self.barTexture = texture
+        end
+        bar.icon = bar:CreateTexture()
+        return bar
+    end
+
     -- The plugin's files, then login: ElvUI reads the profile, defaults included.
     for _, file in ipairs(TOC_FILES) do
         assert(loadfile(file))(name, client.ns)
@@ -523,7 +565,8 @@ function NewClient(opts)
     end
     C_AddOns = {
         IsAddOnLoaded = function(addon)
-            return (addon == "MapSeek" and opts.mapseek ~= false) or (addon == "OpenMap" and opts.openmap ~= false)
+            local loaded = { MapSeek = opts.mapseek, OpenMap = opts.openmap, DockWatch = opts.dockwatch }
+            return loaded[addon] ~= false
         end,
     }
     for _, module in pairs(client.modules) do

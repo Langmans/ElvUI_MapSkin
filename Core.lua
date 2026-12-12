@@ -1,6 +1,6 @@
 -- The plugin's ElvUI module. Its settings live in ElvUI's profile under the folder name
--- (E.db[NAME]). MapSeek.lua and OpenMap.lua each say what Watch.lua looks for; they start here, at
--- login, when their addon is loaded and its switch is on.
+-- (E.db[NAME]). MapSeek.lua, OpenMap.lua and DockWatch.lua each say what Watch.lua looks for; they
+-- start here, at login, when their addon is loaded and its switch is on.
 
 local NAME, ns = ... ---@type string, ElvUIMapSkinNamespace
 local E, P = ElvUI[1], ElvUI[4]
@@ -8,11 +8,12 @@ local E, P = ElvUI[1], ElvUI[4]
 ns.NAME = NAME
 
 -- The folders of the addons this skins, by the key of their switch.
-ns.addons = { openmap = "OpenMap", mapseek = "MapSeek" }
+ns.addons = { openmap = "OpenMap", mapseek = "MapSeek", dockwatch = "DockWatch" }
 
 P[NAME] = {
     openmap = true,
     mapseek = true,
+    dockwatch = true,
     shadow = true,
     opaque = true,
 }
@@ -48,10 +49,11 @@ end
 function M:Initialize()
     LibStub("LibElvUIPlugin-1.0"):RegisterPlugin(NAME, ns.InsertOptions)
     self:SecureHook(E, "UpdateMedia", "MediaChanged")
-    local mapseek, openmap = wanted("mapseek"), wanted("openmap")
+    local mapseek, openmap, dockwatch = wanted("mapseek"), wanted("openmap"), wanted("dockwatch")
     if mapseek then ns.MapSeek.Start() end
     if openmap then ns.OpenMap.Start() end
-    if mapseek or openmap then ns.Watch.Start() end
+    if dockwatch then ns.DockWatch.Start() end
+    if mapseek or openmap or dockwatch then ns.Watch.Start() end
 end
 
 E:RegisterModule(M:GetName())

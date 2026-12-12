@@ -1,4 +1,4 @@
--- The plugin on the test client (tests/wow.lua): MapSeek's and OpenMap's frames found and painted in
+-- The plugin on the test client (tests/wow.lua): the three addons' frames found and painted in
 -- ElvUI's look however late they are made, the lit states, the shadows, and the options page.
 
 ---@param c ElvUIColor
@@ -17,8 +17,8 @@ describe("the plugin", function()
         assert.is_table(client:LoadOptions())
     end)
 
-    it("does nothing without OpenMap and MapSeek", function()
-        local client = NewClient({ openmap = false, mapseek = false })
+    it("does nothing without the addons it skins", function()
+        local client = NewClient({ openmap = false, mapseek = false, dockwatch = false })
         client:Tick()
         client.E:UpdateMedia()
         assert.is_nil(client.map.template)
@@ -312,6 +312,92 @@ describe("OpenMap", function()
     end)
 end)
 
+describe("DockWatch", function()
+    ---The faded backdrop colour with an alpha.
+    ---@param client table
+    ---@param a number
+    ---@return number[]
+    local function faded(client, a)
+        return rgba(client.E.media.backdropfadecolor, a)
+    end
+
+    it("gets ElvUI's backdrop on its window and the map's box, as see-through as its own settings say", function()
+        local client = NewClient({ eltruism = true })
+        local parts = client:BuildDockWatch()
+        client:Tick()
+        for frame, alpha in pairs({ [parts.window] = 0.7, [parts.box] = 0.75 }) do
+            assert.are.equal("Transparent", frame.template)
+            assert.are.same(faded(client, alpha), frame.backdropColor)
+            assert.is_true(frame.shadow.colored)
+        end
+    end)
+
+    it("keeps that when DockWatch colours them again, and follows its slider", function()
+        local client = NewClient()
+        local box = client:BuildDockWatch().box
+        client:Tick()
+        box:SetBackdropColor(0, 0, 0, 0.75)
+        assert.are.same(faded(client, 0.75), box.backdropColor)
+        box:SetBackdropColor(0, 0, 0, 0.3)
+        assert.are.same(faded(client, 0.3), box.backdropColor)
+        client:Set("opaque", false)
+        client:Set("opaque", true)
+        assert.are.same(faded(client, 0.3), box.backdropColor)
+        client.E.media.backdropfadecolor = { r = 1, g = 0.5, b = 0, a = 0.8 }
+        client.E:UpdateMedia()
+        assert.are.same({ 1, 0.5, 0, 0.3 }, box.backdropColor)
+    end)
+
+    it("is found on the map with OpenMap's frames there too, its pins and others' frames left alone", function()
+        local client = NewClient()
+        local coords = client:BuildOpenMap().coords
+        local parts = client:BuildDockWatch()
+        local forbidden = CreateFrame("Frame", nil, parts.overlay)
+        forbidden.forbidden, forbidden.isDockWatch = true, true
+        forbidden:SetBackdrop({ edgeSize = 1 })
+        client:Tick()
+        assert.are.equal("Transparent", parts.box.template)
+        assert.are.equal("Transparent", coords.player:GetParent().template)
+        assert.is_nil(parts.pin.template)
+        assert.is_nil(forbidden.template)
+    end)
+
+    it("gets ElvUI's bar texture, icon and shadow on the flight bar", function()
+        local client = NewClient({ eltruism = true })
+        local bar = client:BuildFlightBar()
+        client:Tick()
+        assert.are.equal(client.E.media.normTex, bar.barTexture)
+        assert.is_true(bar.icon.cropped)
+        assert.is_true(bar.shadow.colored)
+        client.E.media.normTex = "Interface\\New"
+        client.E:UpdateMedia()
+        assert.are.equal("Interface\\New", bar.barTexture)
+    end)
+
+    it("gets ElvUI's look on the bug report form", function()
+        local client = NewClient()
+        local report = client:MapSeekPanel("DockWatchBugReportFrame", UIParent)
+        local close = CreateFrame("Button", nil, report, "UIPanelCloseButton")
+        local scroll = CreateFrame("ScrollFrame", nil, report, "UIPanelScrollFrameTemplate")
+        client:Tick()
+        assert.are.equal("Transparent", report.template)
+        assert.are.equal("HandleCloseButton", close.handled)
+        assert.are.equal("HandleScrollBar", scroll.ScrollBar.handled)
+    end)
+
+    it("is skinned without OpenMap and MapSeek, and not with its switch off", function()
+        local alone = NewClient({ openmap = false, mapseek = false })
+        local box = alone:BuildDockWatch().box
+        alone:Tick()
+        assert.are.equal("Transparent", box.template)
+        local off = NewClient({ db = { dockwatch = false } })
+        local parts = off:BuildDockWatch()
+        off:Tick()
+        assert.is_nil(parts.box.template)
+        assert.is_nil(parts.window.template)
+    end)
+end)
+
 describe("a change of settings or media", function()
     it("paints the backdrops again, opaque or see-through", function()
         local client = NewClient()
@@ -390,8 +476,9 @@ describe("the options page", function()
     end)
 
     it("greys out the switch of an addon that is not there", function()
-        local args = NewClient({ mapseek = false }):LoadOptions().args
+        local args = NewClient({ mapseek = false, dockwatch = false }):LoadOptions().args
         assert.is_true(args.mapseek.disabled())
+        assert.is_true(args.dockwatch.disabled())
         assert.is_false(args.openmap.disabled())
     end)
 

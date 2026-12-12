@@ -38,7 +38,7 @@ describe("the in-game tests", function()
         assert.are.equal(1, #groups)
         assert.are.equal("ElvUI_MapSkin", groups[1].name)
         assert.are.same({ "PLAYER_LOGIN" }, groups[1].events)
-        assert.are.equal(6, #groups[1].tests)
+        assert.are.equal(7, #groups[1].tests)
         for _, test in ipairs(groups[1].tests) do
             local ok, err = pcall(test.run)
             assert(ok, test.name .. ": " .. tostring(err))

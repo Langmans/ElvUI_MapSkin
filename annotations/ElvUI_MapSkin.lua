@@ -23,6 +23,7 @@ ElvUI = nil
 ---@field backdropfadecolor ElvUIColor
 ---@field bordercolor ElvUIColor
 ---@field rgbvaluecolor ElvUIColor
+---@field normTex string the status bar texture
 
 ---@class ElvUIEngine
 ---@field media ElvUIMedia
@@ -67,6 +68,10 @@ ElvUI = nil
 ---@field CreateShadow fun(self: Frame, size: number?)
 ---@field shadow? Frame the shadow CreateShadow made
 ---@field customBackdropAlpha? number the alpha SetTemplate gives the backdrop over the template's
+---@field callbackBackdropColor? fun(self: Frame) colours the backdrop in SetTemplate's place
+---@field GetBackdropColor fun(self: Frame): number?, number?, number?, number?
+---@field SetBackdropColor fun(self: Frame, r: number, g: number, b: number, a: number?)
+---@field isDockWatch? boolean DockWatch's pins and box on the map
 ---@field SetBackdropBorderColor fun(self: Frame, r: number, g: number, b: number, a: number?)
 ---@field backdropInfo? table BackdropTemplate's, while it has a backdrop
 ---@field NineSlice? Frame the border of Blizzard's own windows
@@ -84,7 +89,7 @@ ElvUI = nil
 ---@field Slider? Frame MinimalSliderWithSteppersTemplate's
 ---@field Back? Frame MinimalSliderWithSteppersTemplate's
 ---@field ScrollContainer? Frame the world map's view
----@field icon? Texture a button's icon (both addons)
+---@field icon? Texture a button's icon (MapSeek and OpenMap)
 ---@field edge? Texture MapSeek's MakeSquare: its gold edge
 ---@field bg? Texture MapSeek's MakeSquare and OpenMap's edge tabs: the face
 ---@field lit? Texture MapSeek's bar: the glow of the search that is on
@@ -104,6 +109,14 @@ ElvUI = nil
 ---@field side Frame OpenMap's dungeon map: the side panel
 ---@field player? FontString OpenMap's coordinates: yours
 ---@field cursor? FontString OpenMap's coordinates: the pointer's
+
+---ElvUI's Toolkit on textures.
+---@class Texture
+---@field SetTexCoords fun(self: Texture) crops an icon's border off
+
+---DockWatch's bar during a flight.
+---@class DockWatchFlightBar : StatusBar
+---@field icon Texture
 
 ---A UIPanelScrollFrameTemplate frame, in the in-game tests.
 ---@class ElvUIMapSkinScrollFrame : Frame
@@ -140,6 +153,7 @@ WindTools = nil
 ---@class ElvUIMapSkinSettings
 ---@field openmap boolean skin OpenMap
 ---@field mapseek boolean skin MapSeek
+---@field dockwatch boolean skin DockWatch
 ---@field shadow boolean Eltruism's or WindTools' shadow round the windows and lists
 ---@field opaque boolean the backdrops without ElvUI's see-through alpha
 
@@ -157,6 +171,17 @@ WindTools = nil
 ---@field Add fun(frame: Frame, visitor: fun(child: Frame))
 ---@field Start fun()
 
+---A global name Watch.lua waits for.
+---@class ElvUIMapSkinAwaited
+---@field name string
+---@field found fun(frame: Frame)
+
+---A frame Watch.lua watches.
+---@class ElvUIMapSkinWatched
+---@field frame Frame
+---@field visitor fun(child: Frame)
+---@field count number the children it had at the last visit
+
 ---Skin.lua.
 ---@class ElvUIMapSkinSkin
 ---@field kinds table<string, string>
@@ -164,6 +189,8 @@ WindTools = nil
 ---@field HideTextures fun(frame: Frame, layer: string?)
 ---@field Backdrop fun(frame: Frame)
 ---@field Panel fun(frame: Frame)
+---@field FadedPanel fun(frame: Frame)
+---@field StatusBar fun(bar: StatusBar)
 ---@field Glow fun(button: Frame, glow: Texture)
 ---@field Part fun(frame: Frame)
 ---@field Refresh fun()
@@ -180,3 +207,4 @@ WindTools = nil
 ---@field Skin ElvUIMapSkinSkin
 ---@field MapSeek {Start: fun()}
 ---@field OpenMap {Start: fun()}
+---@field DockWatch {Start: fun()}
