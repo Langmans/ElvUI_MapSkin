@@ -40,6 +40,9 @@ again and again.
 
 Backdrops and borders are painted again after `E:UpdateMedia` and after an option changes.
 
+With _DebugLog installed, `Debug.lua` logs what the plugin finds and skins in a tab of its own under
+`/dl`.
+
 ## Development
 
 `lua tests/check.lua` runs StyLua, WoW Lua LS, the busted specs and the coverage check (100%).

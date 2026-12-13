@@ -204,6 +204,13 @@ WindTools = nil
 ---@field Part fun(frame: Frame)
 ---@field Refresh fun()
 
+---_DebugLog's global (a window of log tabs); nil when it is not loaded.
+---@class DebugLogApi
+---@field DebugLog fun(tab: string, format: string, ...: string) adds a line to the tab, made on first use
+
+---@type DebugLogApi?
+DLAPI = nil
+
 ---The addon's private namespace, shared by its files.
 ---@class ElvUIMapSkinNamespace
 ---@field NAME string
@@ -218,3 +225,4 @@ WindTools = nil
 ---@field OpenMap {Start: fun()}
 ---@field DockWatch {Start: fun()}
 ---@field FlightMap {Start: fun()}
+---@field Log fun(category: string, text: string, problem: string?)

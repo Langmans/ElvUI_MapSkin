@@ -37,11 +37,15 @@ function ns.Update()
     ns.Skin.Refresh()
 end
 
----Whether an addon is loaded and its switch is on.
+---Whether an addon is loaded and its switch is on; the log has which, at login.
 ---@param key string one of ns.addons' keys
 ---@return boolean
 local function wanted(key)
-    return ns.db()[key] == true and C_AddOns.IsAddOnLoaded(ns.addons[key])
+    local folder = ns.addons[key]
+    local loaded = C_AddOns.IsAddOnLoaded(folder)
+    local on = ns.db()[key] == true
+    ns.Log("start", folder, not loaded and "not loaded" or not on and "switched off" or nil)
+    return loaded and on
 end
 
 ---After ElvUI read its media again. With a media type it is SharedMedia announcing a new font or

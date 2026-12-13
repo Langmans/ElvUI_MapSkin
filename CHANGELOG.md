@@ -11,3 +11,4 @@
   its AtlasLoot dialog.
 - Eltruism's or WindTools' shadow round the windows and lists when that addon's shadows are on.
 - Options under `/ec` > Map Skin: a switch for each addon, opaque backdrops and shadows.
+- With _DebugLog installed, a tab under `/dl` with what the plugin finds and skins.
