@@ -3,6 +3,10 @@
 An ElvUI plugin that puts **OpenMap**, **OpenMap Flightmap**, **MapSeek** and **DockWatch** in
 ElvUI's look, for WoW: Forever. Each has its own switch; only what is installed is skinned.
 
+> [!NOTE]
+> **Inspiration:** my world map, where OpenMap and MapSeek each brought their own look. With
+> ElvUI around them, I wanted one.
+
 - **MapSeek**: the buttons on its bar, the search strip and box, the list of results, the menus,
   the settings, the vendor card, the farm list, Explore Azeroth, the library books, the route's
   steps and the pinned spot.
