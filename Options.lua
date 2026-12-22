@@ -4,6 +4,7 @@
 local NAME, ns = ... ---@type string, ElvUIMapSkinNamespace
 local E = ElvUI[1]
 local L = LibStub("AceLocale-3.0"):GetLocale(NAME)
+local look = LibStub("LibElvLook-1.0") --[[@as LibElvLook]]
 
 ---@param info string[]
 ---@return boolean
@@ -28,7 +29,7 @@ end
 ---The shadow switch does something only with Eltruism or WindTools loaded.
 ---@return boolean
 local function noShadow()
-    return not ns.Shadow.AddonLoaded()
+    return not look:HasShadowAddon()
 end
 
 ---@param key string

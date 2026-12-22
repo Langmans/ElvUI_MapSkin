@@ -106,6 +106,26 @@ function M.rmtree(path)
     end
 end
 
+---Copies a file or a directory with everything under it; skip(path) leaves out a path relative
+---to from.
+---@param from string
+---@param to string
+---@param skip (fun(path: string): boolean)?
+---@param relative string? the path so far, for skip
+function M.copyTree(from, to, skip, relative)
+    if lfs.attributes(from, "mode") == "directory" then
+        M.mkdir(to)
+        for name in lfs.dir(from) do
+            local path = relative and relative .. "/" .. name or name
+            if name ~= "." and name ~= ".." and not (skip and skip(path)) then
+                M.copyTree(from .. "/" .. name, to .. "/" .. name, skip, path)
+            end
+        end
+    else
+        M.write(to, M.read(from))
+    end
+end
+
 ---The entries of a directory, sorted, without . and ..
 ---@param path string
 ---@return string[]

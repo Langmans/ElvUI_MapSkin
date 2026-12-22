@@ -50,6 +50,9 @@ With _DebugLog installed, `Debug.lua` logs what the plugin finds and skins in a 
 ## Development
 
 `lua tests/check.lua` runs StyLua, WoW Lua LS, the busted specs and the coverage check (100%).
+It first fetches the libraries in `.pkgmeta`'s externals into `Libs\` (`lua tests/check.lua libs`
+alone): [LibElvLook-1.0](https://github.com/Langmans/LibElvLook-1.0), which makes the shadows.
+`Libs\` is not committed; a game folder that is a worktree needs a copy of it.
 `tests/setup-lua.ps1` sets up Lua 5.1 and the test rocks in `.lua\`. `InGame/Tests.lua` holds
 WoWUnit tests that check, in the game, what the specs' test client assumes about ElvUI and
 Blizzard's templates; it is only in development builds.

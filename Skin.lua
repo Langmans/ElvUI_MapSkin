@@ -112,7 +112,7 @@ end
 ---@param frame Frame
 local function paintPanel(frame)
     paintBackdrop(frame)
-    ns.Shadow.Update(frame)
+    ns.Shadow(frame)
 end
 
 ---Puts ElvUI's backdrop on a small frame: a strip, a label.
@@ -145,7 +145,7 @@ function Skin.FadedPanel(frame)
         painting = true
         frame:SetTemplate("Transparent")
         painting = false
-        ns.Shadow.Update(frame)
+        ns.Shadow(frame)
     end
     frame.callbackBackdropColor = paint
     ---@param _ Frame
@@ -170,7 +170,7 @@ end
 ---@param bar StatusBar
 local function paintStatusBar(bar)
     paintBarTexture(bar)
-    ns.Shadow.Update(bar)
+    ns.Shadow(bar)
 end
 
 ---Gives a bar inside a panel ElvUI's bar texture.

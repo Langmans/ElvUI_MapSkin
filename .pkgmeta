@@ -1,5 +1,13 @@
 package-as: ElvUI_MapSkin
 
+# Fetched at package time and never committed. tests/libs.lua reads this block and fetches the same
+# tags into Libs/ for the tests, so tests and release run the same library. LibStub is ElvUI's.
+externals:
+  # The shadows a player has on in Eltruism or WindTools.
+  Libs/LibElvLook-1.0:
+    url: https://github.com/Langmans/LibElvLook-1.0.git
+    tag: 1
+
 ignore:
   - annotations
   - coverage

@@ -32,6 +32,15 @@ function ns.db()
     return E.db[NAME] --[[@as ElvUIMapSkinSettings]]
 end
 
+local look = LibStub("LibElvLook-1.0") --[[@as LibElvLook]]
+
+---Shows Eltruism's or WindTools' shadow round a frame while the player has those on and the
+---plugin's option is on, and hides it otherwise.
+---@param frame Frame
+function ns.Shadow(frame)
+    look:SetShadow(frame, ns.db().shadow)
+end
+
 ---Paints everything skinned again with the current settings and ElvUI's media.
 function ns.Update()
     ns.Skin.Refresh()

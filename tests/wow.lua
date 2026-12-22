@@ -300,8 +300,15 @@ function NewClient(opts)
             end,
         },
     }
-    function LibStub(libName)
-        return assert(libs[libName], "no library " .. libName)
+    -- ElvUI's LibStub: the libraries above, and those the .toc loads (Libs/) registered anew.
+    LibStub = setmetatable({}, {
+        __call = function(_, libName)
+            return assert(libs[libName], "no library " .. libName)
+        end,
+    })
+    function LibStub:NewLibrary(libName)
+        libs[libName] = {}
+        return libs[libName]
     end
 
     -- ElvUI: the engine, its profile defaults (P) and media.

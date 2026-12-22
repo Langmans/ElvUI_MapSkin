@@ -1,5 +1,5 @@
 ---@meta
--- Editor-only types: the parts of ElvUI, Eltruism, WindTools, MapSeek and OpenMap the plugin
+-- Editor-only types: the parts of ElvUI, MapSeek and OpenMap the plugin
 -- touches, as their own code defines them, and the plugin's own tables. Not in the .toc, not in
 -- releases.
 
@@ -129,32 +129,11 @@ ElvUI = nil
 ---@class ElvUIMapSkinScrollFrame : Frame
 ---@field ScrollBar Frame
 
----Eltruism's addon object: ShadowColor colours a shadow CreateShadow made.
----@class EltruismAddon
----@field ShadowColor fun(self: EltruismAddon, shadow: Frame?)
-
----@type EltruismAddon?
-ElvUI_EltreumUI = nil
-
----Eltruism's shadow settings (E.db.ElvUI_EltreumUI.skins.shadow).
----@class EltruismShadowSettings
----@field enable boolean
----@field length number
-
----WindTools' skin settings (E.private.WT.skins).
----@class WindToolsSkinSettings
----@field enable boolean
----@field shadow boolean
-
----@class WindToolsAddon
----@field Modules {Skins: {CreateShadow: fun(self: table, frame: Frame)}}
-
----WindTools' global: { W, F, ... }.
----@class WindToolsGlobal
----@field [1] WindToolsAddon
-
----@type WindToolsGlobal?
-WindTools = nil
+---LibElvLook-1.0 (Libs/), the part the plugin uses. Its own annotations type ElvUI as only it
+---needs it, so the editor leaves them out (.wowluarc.json).
+---@class LibElvLook
+---@field SetShadow fun(self: LibElvLook, frame: Frame, wanted: boolean?): boolean
+---@field HasShadowAddon fun(self: LibElvLook): boolean
 
 ---The plugin's settings in the profile (Core.lua's P[NAME]).
 ---@class ElvUIMapSkinSettings
@@ -164,13 +143,6 @@ WindTools = nil
 ---@field flightmap boolean skin OpenMap Flightmap
 ---@field shadow boolean Eltruism's or WindTools' shadow round the windows and lists
 ---@field opaque boolean the backdrops without ElvUI's see-through alpha
-
----Shadow.lua.
----@class ElvUIMapSkinShadow
----@field variants {eltruism: string, windtools: string}
----@field AddonLoaded fun(): boolean
----@field Variant fun(): string?
----@field Update fun(frame: Frame)
 
 ---Watch.lua.
 ---@class ElvUIMapSkinWatch
@@ -218,7 +190,7 @@ DLAPI = nil
 ---@field db fun(): ElvUIMapSkinSettings
 ---@field Update fun()
 ---@field InsertOptions fun()
----@field Shadow ElvUIMapSkinShadow
+---@field Shadow fun(frame: Frame) Eltruism's or WindTools' shadow round a frame, while the option is on
 ---@field Watch ElvUIMapSkinWatch
 ---@field Skin ElvUIMapSkinSkin
 ---@field MapSeek {Start: fun()}
